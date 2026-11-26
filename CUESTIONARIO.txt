@@ -1,0 +1,671 @@
+PRUEBA WINKEL — FASE 1
+CUESTIONARIO TEÓRICO DE PROGRAMACIÓN Y BASES DE DATOS
+
+INSTRUCCIONES
+
+1. Responde las preguntas en este mismo archivo.
+2. Escribe cada respuesta debajo de la etiqueta "RESPUESTA" correspondiente.
+3. No borres ni modifiques los enunciados.
+4. Puedes incluir código, pseudocódigo, fórmulas o consultas SQL.
+5. Si haces alguna suposición, indícala explícitamente.
+6. Cuando termines, guarda este mismo archivo, crea un commit y haz push a tu rama.
+
+===============================================================================
+PREGUNTA 1 — PHP Y LARAVEL
+===============================================================================
+
+¿Cuál es la diferencia entre PHP y Laravel?
+
+Explica:
+
+- qué es PHP;
+- qué es Laravel;
+- qué proporciona Laravel sobre PHP;
+- al menos cuatro funcionalidades propias de Laravel;
+- un caso en el que usarías PHP sin framework;
+- un caso en el que elegirías Laravel;
+- si es posible utilizar Laravel sin conocer PHP y por qué.
+
+RESPUESTA:
+PHP es un lenguaje de programación interpretado, principalmente utilizado para el desarrollo web del lado del servidor. Permite procesar solicitudes,
+gestionar información y generar contenido dinámico.
+
+Laravel es un framework de PHP que proporciona una estructura de desarrollo organizada y herramientas para construir aplicaciones web de manera más 
+rápida y mantenible.
+
+- Routing
+- Middleware
+- Eloquent ORM
+- Migraciones
+- Blade
+
+Utilizaría PHP sin framework para desarrollar un script pequeño, una automatización o una funcionalidad sencilla que no necesite una estructura compleja.
+
+Elegiría Laravel para desarrollar una aplicación web que requiera autenticación, gestión de usuarios, operaciones CRUD, conexión a bases de datos y una 
+arquitectura organizada.
+
+Sí, es posible comenzar a utilizar Laravel sin dominar PHP, pero no es recomendable. Laravel está construido sobre PHP, por lo que es necesario conocer 
+su sintaxis, estructuras de datos y programación orientada a objetos para comprender y resolver problemas dentro del framework.
+
+
+===============================================================================
+PREGUNTA 2 — ESTRUCTURAS DE DATOS
+===============================================================================
+
+Selecciona la estructura de datos más apropiada para cada caso:
+
+1. Procesar solicitudes en el orden en que llegaron.
+2. Implementar la función "deshacer" de un editor.
+3. Buscar rápidamente un usuario mediante un identificador único.
+4. Representar las conexiones entre usuarios de una red social.
+
+Para cada caso explica:
+
+- la estructura elegida;
+- cómo funciona;
+- el costo aproximado de insertar, buscar o retirar elementos;
+- una alternativa y por qué sería mejor o peor.
+
+RESPUESTA:
+
+1. Procesar solicitudes en el orden en que llegaron.
+
+Estructura: Cola.
+Funcionamiento: utiliza el principio FIFO, donde el primer elemento en ingresar es el primero en salir.
+Complejidad: insertar y retirar elementos al inicio o al final en una implementación adecuada toma tiempo constante.
+Alternativa: se podría utilizar una lista enlazada, pero una cola representa de mejor manera el comportamiento requerido.
+
+2.Implementar la función "deshacer" de un editor.
+
+Estructura: Pila.
+Funcionamiento: utiliza el principio LIFO, por lo que la última acción realizada es la primera en deshacerse.
+Complejidad: tanto insertar como retirar elementos toma tiempo constante.
+Alternativa: una lista podría almacenar las acciones, pero sería necesario controlar manualmente cuál fue la última operación.
+
+3. Buscar rápidamente un usuario mediante un identificador único.
+
+Estructura: Tabla hash.
+Funcionamiento: utiliza una clave única para localizar rápidamente el valor asociado.
+Complejidad: la búsqueda, inserción y eliminación toman tiempo constante en promedio, y tiempo lineal en el peor de los casos.
+Alternativa: un árbol balanceado permite buscar en tiempo logarítmico, pero generalmente una tabla hash ofrece búsquedas más rápidas
+cuando no se necesita mantener los elementos ordenados.
+
+4. Representar las conexiones entre usuarios de una red social.
+
+Estructura: Grafo.
+Funcionamiento: representa a los usuarios como vértices y sus relaciones como aristas. Puede ser dirigido o no dirigido dependiendo del tipo de relación.
+Complejidad: con listas de adyacencia, agregar una conexión toma tiempo constante en promedio y recorrer las conexiones de un usuario depende 
+directamente de la cantidad de conexiones que tenga.
+Alternativa: una matriz de adyacencia permite consultar directamente si dos usuarios están conectados en tiempo constante, pero su consumo de memoria 
+crece de forma cuadrática según la cantidad total de usuarios.
+
+===============================================================================
+PREGUNTA 3 — PROBLEMA SENCILLO DE PHP
+===============================================================================
+
+Implementa la siguiente función PHP:
+
+function countWords(string $text): array
+{
+    // Implementación
+}
+
+La función debe:
+
+- convertir el texto a minúsculas;
+- ignorar signos de puntuación;
+- separar las palabras aunque existan varios espacios;
+- ignorar elementos vacíos;
+- contar cuántas veces aparece cada palabra;
+- ordenar el resultado de mayor a menor frecuencia;
+- en caso de empate, ordenar alfabéticamente;
+- devolver un arreglo asociativo.
+
+Ejemplo:
+
+$text = 'PHP es útil. Laravel usa PHP; PHP es un lenguaje.';
+
+Resultado esperado:
+
+[
+    'php' => 3,
+    'es' => 2,
+    'laravel' => 1,
+    'lenguaje' => 1,
+    'un' => 1,
+    'usa' => 1,
+    'útil' => 1,
+]
+
+Explica:
+
+- las funciones de PHP que utilizaste;
+- cómo manejaste la puntuación y los espacios;
+- qué sucede si el texto está vacío;
+- cómo harías que funcione correctamente con Unicode y acentos.
+
+RESPUESTA:
+
+function countWords(string $text): array
+{
+    $text = mb_strtolower($text, 'UTF-8');
+
+    $text = preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $text);
+
+    $words = preg_split('/\s+/u', trim($text));
+
+    $words = array_filter($words, fn($word) => $word !== '');
+
+    $result = array_count_values($words);
+
+    uksort($result, function ($a, $b) use ($result) {
+        if ($result[$a] !== $result[$b]) {
+            return $result[$b] <=> $result[$a];
+        }
+
+        return strcmp($a, $b);
+    });
+
+    return $result;
+}
+
+Para normalización y limpieza del texto:
+
+Se utiliza mb_strtolower() para convertir todo el texto a minúsculas respetando caracteres Unicode.
+Con preg_replace() se reemplazan los signos de puntuación por espacios, conservando únicamente letras, números y espacios.
+
+Separación y filtrado de palabras:
+
+Se aplica preg_split() para separar las palabras utilizando uno o varios espacios como delimitadores.
+Luego, array_filter() elimina los elementos vacíos que puedan quedar en el arreglo.
+
+Conteo y ordenamiento:
+
+Mediante array_count_values() se cuentan las apariciones de cada palabra.
+Finalmente, uksort() ordena las claves según la frecuencia y, en caso de empate, alfabéticamente.
+Manejo de casos borde y soporte Unicode:
+
+Si el texto está vacío o solamente contiene espacios y signos de puntuación, se devuelve un arreglo vacío.
+Para trabajar correctamente con Unicode y acentos, se combina mb_strtolower() con expresiones regulares que usan las opciones \p{L} y u, permitiendo 
+reconocer letras de diferentes alfabetos.
+
+===============================================================================
+PREGUNTA 4 — COMPLETAR CONSULTA SQL
+===============================================================================
+
+Considera estas tablas PostgreSQL:
+
+users
+-----
+id          BIGINT PRIMARY KEY
+name        VARCHAR(255)
+email       VARCHAR(255)
+
+orders
+------
+id          BIGINT PRIMARY KEY
+user_id     BIGINT REFERENCES users(id)
+status      VARCHAR(30)
+total       NUMERIC(12,2)
+created_at  TIMESTAMP
+
+Completa la consulta para obtener todos los usuarios, incluyendo aquellos que
+no tienen compras aprobadas en los últimos 30 días.
+
+El resultado debe contener:
+
+- user_id;
+- name;
+- approved_order_count;
+- total_spent.
+
+Los usuarios sin compras deben mostrar 0. El resultado debe ordenarse desde el
+mayor total gastado hasta el menor.
+
+SELECT
+    u.id AS user_id,
+    u.name,
+    ______________________________ AS approved_order_count,
+    ______________________________ AS total_spent
+FROM users u
+______________________________ orders o
+    ON ______________________________
+    AND o.status = 'APPROVED'
+    AND o.created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+GROUP BY ______________________________
+ORDER BY ______________________________;
+
+Explica:
+
+- por qué elegiste ese tipo de JOIN;
+- por qué los filtros de estado y fecha deben colocarse en esa cláusula;
+- para qué sirve COALESCE;
+- qué sucedería si los filtros se colocaran directamente en WHERE.
+
+RESPUESTA:
+
+SELECT
+    u.id AS user_id,
+    u.name,
+    COUNT(o.id) AS approved_order_count,
+    COALESCE(SUM(o.total), 0) AS total_spent
+FROM users u
+LEFT JOIN orders o
+    ON o.user_id = u.id
+    AND o.status = 'APPROVED'
+    AND o.created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+GROUP BY u.id, u.name
+ORDER BY total_spent DESC;
+
+
+Elegí LEFT JOIN porque permite obtener todos los usuarios, incluso aquellos que no tienen compras aprobadas.
+Los filtros de estado y fecha se colocan en el ON para que las condiciones afecten únicamente a las órdenes relacionadas, sin eliminar 
+usuarios que no tengan coincidencias.
+COALESCE() reemplaza los valores NULL por un valor alternativo. En este caso, permite mostrar 0 cuando un usuario no tiene compras.
+Si los filtros se colocaran directamente en WHERE, los usuarios sin órdenes coincidentes quedarían excluidos, haciendo que el resultado 
+se comporte como un INNER JOIN.
+
+===============================================================================
+PREGUNTA 5 — ÍNDICES Y OPTIMIZACIÓN
+===============================================================================
+
+Una tabla orders contiene varios millones de registros y se ejecuta
+frecuentemente esta consulta:
+
+SELECT id, user_id, total, created_at
+FROM orders
+WHERE user_id = :user_id
+  AND status = 'APPROVED'
+  AND created_at >= :start_date
+ORDER BY created_at DESC;
+
+Propón uno o más índices PostgreSQL para mejorarla.
+
+Incluye:
+
+- las sentencias CREATE INDEX;
+- el orden de las columnas;
+- si utilizarías un índice completo o parcial;
+- cómo comprobarías si PostgreSQL utiliza el índice;
+- las desventajas de agregar demasiados índices;
+- en qué situaciones PostgreSQL podría decidir no utilizar el índice.
+
+RESPUESTA:
+
+Utilizaría inicialmente un índice parcial compuesto, porque la consulta busca únicamente órdenes aprobadas y utiliza el identificador del usuario 
+junto con una condición de fecha.
+
+CREATE INDEX idx_orders_approved_user_date
+ON orders (user_id, created_at DESC)
+INCLUDE (total)
+WHERE status = 'APPROVED';
+
+Orden de las columnas:
+- user_id: primero, porque se utiliza como filtro de igualdad.
+- created_at DESC: después, porque se utiliza para filtrar por fecha y ordenar los resultados.
+- total: se incluye para reducir la necesidad de consultar la tabla cuando PostgreSQL pueda realizar un Index Only Scan.
+
+Elegiría un índice parcial porque evita almacenar registros que no tengan el estado APPROVED, reduciendo su tamaño y el costo de mantenimiento.
+
+Para comprobar si PostgreSQL utiliza el índice ejecutaría:
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, user_id, total, created_at
+FROM orders
+WHERE user_id = 100
+  AND status = 'APPROVED'
+  AND created_at >= '2026-01-01'
+ORDER BY created_at DESC;
+
+Revisaría si aparece un Index Scan, Index Only Scan o Bitmap Index Scan, además del tiempo de ejecución y las filas procesadas.
+
+Desventajas de agregar demasiados índices:
+- Aumentan el espacio de almacenamiento.
+- Incrementan el costo de operaciones INSERT, UPDATE y DELETE.
+- Requieren mantenimiento adicional.
+- Pueden afectar el rendimiento de las escrituras.
+
+PostgreSQL podría decidir no utilizar un índice cuando la consulta devuelve una gran parte de la tabla, cuando el índice no resulta selectivo, cuando 
+las estadísticas no están actualizadas o cuando considera que un recorrido secuencial es más eficiente.
+
+===============================================================================
+PREGUNTA 6 — PROCESO DE CI/CD
+===============================================================================
+
+Explica paso a paso cómo implementarías un proceso de CI/CD para una aplicación
+Laravel almacenada en GitHub. La explicación debe comenzar desde que un
+desarrollador crea un commit y terminar con la aplicación desplegada en
+producción.
+
+Incluye:
+
+- diferencia entre integración continua, entrega continua y despliegue continuo;
+- qué sucede después de un git push;
+- instalación de dependencias;
+- validación de formato o análisis estático;
+- pruebas unitarias y de integración;
+- construcción del artefacto;
+- manejo de variables de entorno y secretos;
+- despliegue a un ambiente de pruebas;
+- aprobación manual, si la utilizarías;
+- migraciones de base de datos;
+- despliegue a producción;
+- monitoreo posterior;
+- estrategia de rollback;
+- qué debería suceder cuando una prueba falla.
+
+Puedes incluir un diagrama o un ejemplo de GitHub Actions.
+
+RESPUESTA:
+
+Implementaría el proceso utilizando GitHub Actions para automatizar las pruebas y el despliegue de la aplicación Laravel.
+
+El proceso sería el siguiente:
+1. Commit y push: el desarrollador realiza sus cambios, crea un commit y ejecuta git push hacia una rama del repositorio.
+2. Activación del pipeline: GitHub Actions detecta el cambio y ejecuta automáticamente el flujo de trabajo configurado.
+3. Preparación del entorno: se configura PHP y se instalan las dependencias del proyecto mediante Composer.
+
+composer install --no-interaction --prefer-dist
+
+4. Validación del código: se ejecutan herramientas de formato y análisis estático para identificar errores o inconsistencias.
+5. Pruebas: se ejecutan pruebas unitarias y de integración para comprobar que las funcionalidades funcionan correctamente.
+
+php artisan test
+
+6. Construcción del artefacto: se prepara una versión desplegable de la aplicación, incluyendo las dependencias y recursos necesarios.
+7. Manejo de secretos: las credenciales, claves y variables sensibles se almacenan en GitHub Secrets o en el gestor de secretos del servidor. Nunca deben 
+incluirse directamente en el repositorio.
+8. Despliegue en pruebas: si todas las validaciones pasan, se despliega la aplicación en un ambiente de staging para comprobar su funcionamiento.
+9. Aprobación: utilizaría una aprobación manual antes de producción, especialmente para evitar que cambios no revisados afecten a los usuarios.
+10. Migraciones: se ejecutan las migraciones de Laravel para actualizar la estructura de la base de datos.
+
+php artisan migrate --force
+
+11. Despliegue en producción: se publica la nueva versión, se actualizan los recursos necesarios y se reinician los servicios o procesos correspondientes.
+12. Monitoreo: se revisan los registros, errores, disponibilidad y rendimiento para comprobar que la aplicación funciona correctamente.
+
+Diferencias entre CI/CD:
+- Integración: automatiza la integración de cambios mediante validaciones y pruebas frecuentes.
+- Entrega: mantiene el código validado y preparado para producción, pero requiere una aprobación para desplegarlo.
+- Despliegue: publica automáticamente los cambios en producción cuando superan todas las validaciones.
+
+Ejemplo:
+
+name: Laravel CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo, pdo_sqlite
+
+      - name: Instalar dependencias
+        run: composer install --no-interaction
+
+      - name: Validar sintaxis
+        run: find app routes -name "*.php" -exec php -l {} \;
+
+      - name: Ejecutar pruebas
+        run: php artisan test
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+
+  deploy:
+    needs: tests
+    if: github.ref == 'refs/heads/main'
+        && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Desplegar aplicación
+        run: |
+          echo "Aquí se ejecutaría el despliegue"
+
+
+En caso de fallos o si una prueba falla, el pipeline debe detenerse y evitar que el cambio llegue a producción. Se notificará al equipo para corregir el problema.
+
+Para el rollback utilizaría versiones anteriores de la aplicación y un sistema de despliegue que permita regresar a la última versión estable. Las migraciones deben diseñarse cuidadosamente para evitar incompatibilidades con versiones anteriores.
+
+===============================================================================
+PREGUNTA 7 — APIS HTTP Y CÓDIGOS DE RESPUESTA
+===============================================================================
+
+Explica cómo funciona una API HTTP desde que un cliente envía una solicitud
+hasta que recibe una respuesta.
+
+Incluye:
+
+- diferencias entre GET, POST, PUT, PATCH y DELETE;
+- qué significa que una operación sea idempotente;
+- diferencia entre autenticación y autorización;
+- diferencia entre los códigos 401 y 403;
+- cuándo utilizarías 200, 201, 204, 400, 404, 409, 422 y 500;
+- qué información no debería exponerse en una respuesta de error;
+- cómo diseñarías una respuesta JSON consistente para errores.
+
+Incluye ejemplos de:
+
+- una solicitud exitosa;
+- un error de validación;
+- un intento de acceso sin autenticación.
+
+RESPUESTA:
+
+Una API HTTP permite la comunicación entre un cliente y un servidor mediante solicitudes y respuestas. El cliente envía una petición con un método, una URL, 
+encabezados y, cuando corresponde, un cuerpo. El servidor procesa la solicitud, ejecuta la lógica correspondiente y devuelve un código de estado junto con 
+la información solicitada.
+
+Métodos HTTP:
+- GET: obtiene información sin modificar los recursos.
+- POST: crea un recurso o ejecuta una operación.
+- PUT: reemplaza completamente un recurso.
+- PATCH: modifica parcialmente un recurso.
+- DELETE: elimina un recurso.
+Una operación es idempotente cuando ejecutarla varias veces produce el mismo efecto sobre el estado del servidor que ejecutarla una sola vez. Por ejemplo, 
+realizar varias veces un PUT con los mismos datos no debería generar cambios adicionales.
+
+Autenticación y autorización:
+- Autenticación: verifica quién es el usuario.
+- Autorización: determina qué permisos tiene ese usuario.
+
+Utilizaría los codigos de la siguiente forma:
+200	Solicitud procesada correctamente.
+201	Recurso creado correctamente.
+204	Operación exitosa sin contenido de respuesta.
+400	Solicitud incorrecta o mal estructurada.
+401	Usuario no autenticado o credenciales inválidas.
+403	Usuario autenticado sin permisos suficientes.
+404	Recurso no encontrado.
+409	Conflicto con el estado actual del recurso.
+422	Datos recibidos que no superan la validación.
+500	Error interno inesperado del servidor.
+
+Nunca expondría contraseñas, tokens, claves privadas, credenciales, consultas SQL internas, rutas sensibles del servidor ni detalles técnicos que puedan facilitar ataques.
+
+Ejemplos
+
+Solicitud exitosa:
+GET /api/users/15 HTTP/1.1
+Host: example.com
+Accept: application/json
+Authorization: Bearer token
+
+Respuesta:
+{
+    "success": true,
+    "data": {
+        "id": 15,
+        "name": "Martin",
+        "email": "martin@example.com"
+    }
+}
+
+Error de validación
+{
+    "success": false,
+    "message": "Los datos proporcionados no son válidos.",
+    "errors": {
+        "email": [
+            "El correo electrónico es obligatorio."
+        ]
+    }
+}
+
+Que me daria un 422 Unprocessable Content
+
+acceso sin autenticación:
+{
+    "success": false,
+    "message": "No se ha proporcionado una autenticación válida.",
+    "errors": {
+        "authentication": [
+            "Se requiere iniciar sesión para acceder a este recurso."
+        ]
+    }
+}
+
+Que da un 401 Unauthorized
+
+Mantendría una estructura JSON consistente utilizando campos como success, message, data y errors, de manera que el cliente pueda interpretar 
+las respuestas de forma predecible.
+
+===============================================================================
+PREGUNTA 8 — ¿CÓMO APRENDE UNA RED NEURONAL?
+===============================================================================
+
+Explica con tus propias palabras qué significa entrenar una red neuronal. Describe 
+un ciclo de entrenamiento desde que la red recibe datos hasta que ajusta sus parámetros. 
+Incluye qué papel cumplen la predicción, la función de pérdida y la retropropagación.
+
+RESPUESTA:
+Entrenar una red neuronal consiste en ajustar progresivamente sus parámetros internos, es decir, sus pesos y sesgos, a partir de datos de ejemplo 
+para que aprenda a identificar patrones y logre realizar predicciones precisas frente a información nueva.
+
+Un ciclo de entrenamiento comienza con la predicción, etapa en la que la red recibe los datos de entrada y los procesa a través de sus distintas 
+capas para generar una salida inicial. A continuación, esa predicción se evalúa comparándola con el resultado real esperado mediante una función de 
+pérdida, cuyo papel es medir qué tan grande fue la diferencia entre ambos valores y cuantificar el error obtenido.
+
+Una vez calculado ese error, entra en acción la retropropagación, proceso mediante el cual la red recorre el camino inverso desde la salida hacia las 
+capas iniciales para determinar qué tanto contribuyó cada parámetro al fallo. Con esa información, un algoritmo de optimización ajusta los pesos y 
+sesgos de la red con el objetivo de reducir la pérdida en el siguiente intento.
+
+Este ciclo se repite de forma iterativa con múltiples lotes de datos hasta que el error se minimiza y la red consigue generalizar lo aprendido para 
+responder correctamente ante casos que no ha visto antes.
+
+===============================================================================
+PREGUNTA 9 — ¿CÓMO FUNCIONA UN MODELO DE IA GENERATIVA DE TEXTO?
+===============================================================================
+
+¿Qué se entiende por procesamiento del lenguaje natural (PLN) y en qué se diferencia 
+una tarea generativa, como redactar un resumen, de una tarea como clasificar el tema de un texto?
+
+Explica qué son los tokens, qué aprende un modelo de lenguaje durante su entrenamiento y 
+cómo usa lo aprendido para generar texto. ¿Qué aportan los transformers y el mecanismo de atención? 
+Puedes usar un ejemplo breve, sin fórmulas.
+
+
+RESPUESTA:
+
+El procesamiento del lenguaje natural es una rama de la inteligencia artificial enfocada en permitir que las computadoras procesen, interpreten y
+trabajen con el lenguaje humano. Dentro de este campo existen distintos tipos de tareas, como las generativas y las de clasificación. Mientras que 
+una tarea generativa busca producir contenido nuevo, como redactar un resumen o responder una pregunta, una tarea de clasificación analiza un texto 
+existente para asignarlo a una categoría previamente definida, como tecnología, deportes o educación.
+
+Para que un modelo de lenguaje pueda trabajar con texto, primero debe dividirlo en unidades más pequeñas llamadas tokens, los cuales pueden representar 
+palabras completas, fragmentos de palabras o incluso caracteres individuales. Durante su entrenamiento, el modelo analiza grandes volúmenes de texto 
+ara aprender patrones, estructuras gramaticales, contextos y relaciones entre palabras, logrando esto generalmente al entrenarse para predecir cuál es el 
+siguiente token a partir de los anteriores.
+
+Al momento de generar una respuesta, el modelo aplica ese conocimiento y va prediciendo un token a la vez de forma secuencial hasta construir el texto completo. 
+Este proceso ha evolucionado enormemente gracias a la arquitectura de los Transformers, que utilizan mecanismos de atención para procesar las relaciones entre 
+distintas partes de un texto y determinar qué palabras o fragmentos son más relevantes para comprender el contexto general.
+
+Un ejemplo práctico de esto ocurre al resumir un documento extenso: gracias a los mecanismos de atención, el modelo logra relacionar conceptos que aparecen 
+en diferentes párrafos y sintetizarlos en un texto mucho más corto que conserva las ideas principales.
+
+===============================================================================
+PREGUNTA 10 — ¿CÓMO DISEÑARIAS UNA APLICACIÓN DE IA GENERATIVA SIN APAGAR POR UNA API?
+===============================================================================
+
+Imagina que quieres construir una app que resuma textos en español usando una computadora que ya 
+tienes, sin contratar servicios de pago. ¿Qué modelo o herramientas elegirías? Explica dónde se ejecutaría 
+el modelo, cómo manejarías textos largos y qué limitaciones esperarías en memoria, velocidad y calidad.
+
+Menciona dos técnicas de prompting que aplicarías, explica para qué sirve cada una y escribe un ejemplo 
+breve de prompt para obtener un resumen con un formato definido.
+
+RESPUESTA:
+
+Desarrollaría una aplicación utilizando un modelo de lenguaje de código abierto que pueda ejecutarse localmente, sin depender de servicios externos de pago.
+
+Elegiría Llama 3.2 3B mediante Ollama, porque permite ejecutar modelos de lenguaje en una computadora local y facilita su integración con una aplicación 
+mediante una API local.
+
+La arquitectura podría utilizar:
+- Backend: Python con FastAPI para recibir solicitudes y procesar los textos.
+- Modelo: Llama 3.2 3B ejecutado localmente mediante Ollama.
+- Frontend: React para proporcionar una interfaz donde el usuario pueda ingresar documentos y consultar los resúmenes.
+El modelo se ejecutaría en la computadora donde esté instalado Ollama, por lo que no sería necesario enviar los documentos a un servicio externo.
+
+Para procesar textos largos utilizaría una estrategia de división en fragmentos (chunking). Primero dividiría el documento en partes que respeten el límite 
+de contexto del modelo, después generaría un resumen de cada fragmento y finalmente integraría esos resultados en un resumen general.
+
+Limitaciones esperadas:
+- Memoria: los modelos requieren memoria RAM o VRAM dependiendo de cómo se ejecuten y del nivel de cuantización.
+- Velocidad: una computadora sin GPU adecuada puede tardar más en generar respuestas.
+- Calidad: los modelos pequeños pueden perder información importante o generar respuestas incorrectas, especialmente con documentos extensos o especializados.
+
+Técnicas de prompting:
+1. Role Prompting: consiste en asignar un rol al modelo para orientar su comportamiento y establecer el enfoque de la respuesta. Por ejemplo, indicarle que 
+actúe como un asistente académico.
+2. Output Formatting: permite establecer una estructura específica para la respuesta, facilitando su lectura y procesamiento posterior.
+
+Por ejemplo:
+
+Actúa como un asistente académico especializado
+en análisis de documentos.
+
+Analiza el siguiente texto y genera un resumen
+en español siguiendo estas instrucciones:
+
+- Identifica las ideas principales.
+- Conserva los conceptos importantes.
+- Evita repetir información.
+- No inventes datos que no aparezcan en el texto.
+
+Formato de respuesta:
+
+Título:
+Resumen:
+Ideas principales:
+1.
+2.
+3.
+
+Conclusión:
+
+Texto:
+[Contenido del documento]
+
+De esta manera, sería posible desarrollar una aplicación de IA generativa funcional, privada y sin costos por consumo de API, aunque seguiría dependiendo 
+de los recursos de hardware disponibles.
+
+===============================================================================
+FIN DEL CUESTIONARIO
+===============================================================================
+
